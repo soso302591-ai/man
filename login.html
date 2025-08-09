@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}تسجيل الدخول - منصة الاستثمار{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <h2>تسجيل الدخول</h2>
+            <p>أدخل بياناتك للوصول إلى حسابك</p>
+        </div>
+        
+        <form method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="phone" class="form-label">
+                    <i class="fas fa-phone me-2"></i>رقم الهاتف
+                </label>
+                <input type="tel" class="form-control" id="phone" name="phone" 
+                       placeholder="01xxxxxxxxx" required maxlength="11">
+            </div>
+            
+            <div class="form-group">
+                <label for="password" class="form-label">
+                    <i class="fas fa-lock me-2"></i>كلمة المرور
+                </label>
+                <input type="password" class="form-control" id="password" name="password" 
+                       placeholder="كلمة المرور" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100 auth-btn">
+                <i class="fas fa-sign-in-alt me-2"></i>دخول
+            </button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>لا تملك حساب؟ <a href="{{ url_for('register') }}">سجل الآن</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

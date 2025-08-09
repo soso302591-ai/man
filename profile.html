@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+
+{% block title %}صفحتي - منصة الاستثمار{% endblock %}
+
+{% block body %}
+<div class="dashboard-body">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-arrow-right me-2"></i>صفحتي
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">
+                    <i class="fas fa-wallet me-1"></i>{{ "%.2f"|format(user.balance) }} جنيه
+                </span>
+                <span class="badge bg-warning text-dark">VIP {{ user.vip_level }}</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4 mb-5">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Profile Info Card -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card profile-card">
+                    <div class="card-body text-center">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <h4 class="mt-3">{{ user.phone }}</h4>
+                        <p class="text-muted">رقم التعريف</p>
+                        <div class="row mt-4">
+                            <div class="col-4">
+                                <div class="profile-stat">
+                                    <div class="stat-value">{{ "%.2f"|format(user.balance) }}</div>
+                                    <div class="stat-label">الرصيد</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="profile-stat">
+                                    <div class="stat-value">{{ user.user_id[:8] }}...</div>
+                                    <div class="stat-label">User ID</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="profile-stat">
+                                    <div class="stat-value">VIP {{ user.vip_level }}</div>
+                                    <div class="stat-label">المستوى</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Change Password -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-lock me-2"></i>تغيير كلمة المرور
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST">
+                            <input type="hidden" name="change_password" value="1">
+                            <div class="form-group mb-3">
+                                <label for="current_password" class="form-label">كلمة المرور الحالية</label>
+                                <input type="password" class="form-control" id="current_password" name="current_password" required>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="new_password" class="form-label">كلمة المرور الجديدة</label>
+                                <input type="password" class="form-control" id="new_password" name="new_password" minlength="6" required>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="confirm_password" class="form-label">تأكيد كلمة المرور الجديدة</label>
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="6" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>حفظ كلمة المرور
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bank Registration -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-university me-2"></i>بيانات البنوك
+                        </h5>
+                        <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#addBankModal">
+                            <i class="fas fa-plus me-1"></i>إضافة بنك
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        {% if user.bank_info %}
+                            {% for bank_id, bank in user.bank_info.items() %}
+                            <div class="bank-item">
+                                <div class="bank-icon">
+                                    <i class="fas fa-university"></i>
+                                </div>
+                                <div class="bank-details">
+                                    <h6 class="mb-1">{{ bank.bank_name }}</h6>
+                                    <p class="mb-1"><strong>صاحب الحساب:</strong> {{ bank.account_holder }}</p>
+                                    <p class="mb-0 text-muted"><strong>رقم الحساب:</strong> {{ bank.account_number }}</p>
+                                </div>
+                                <div class="bank-status">
+                                    <span class="badge bg-success">مسجل</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-university text-muted" style="font-size: 3rem;"></i>
+                                <h6 class="mt-3 text-muted">لا توجد بنوك مسجلة</h6>
+                                <p class="text-muted">قم بتسجيل بيانات البنك للتمكن من السحب</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Information -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-info-circle me-2"></i>معلومات الحساب
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="info-item">
+                                    <strong>رقم التعريف:</strong>
+                                    <span>{{ user.phone }}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="info-item">
+                                    <strong>User ID:</strong>
+                                    <span>{{ user.user_id }}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="info-item">
+                                    <strong>مستوى VIP:</strong>
+                                    <span class="badge bg-warning text-dark">{{ user.vip_level }}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="info-item">
+                                    <strong>تاريخ التسجيل:</strong>
+                                    <span>{{ user.created_at[:10] if user.created_at else 'غير محدد' }}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="info-item">
+                                    <strong>الرصيد الحالي:</strong>
+                                    <span class="text-success">{{ "%.2f"|format(user.balance) }} جنيه</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="info-item">
+                                    <strong>رصيد الاستثمار:</strong>
+                                    <span class="text-info">{{ "%.2f"|format(user.investment_balance) }} جنيه</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="info-item">
+                                    <strong>إجمالي الاستثمارات:</strong>
+                                    <span class="text-primary">{{ "%.2f"|format(user.total_investment) }} جنيه</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="info-item">
+                                    <strong>كود الدعوة:</strong>
+                                    <span class="badge bg-primary">{{ user.invite_code }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Bank Modal -->
+    <div class="modal fade" id="addBankModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-university me-2"></i>تسجيل بيانات البنك
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="POST" action="{{ url_for('register_bank') }}">
+                    <div class="modal-body">
+                        <div class="form-group mb-3">
+                            <label for="bank_name" class="form-label">اسم البنك / المحفظة</label>
+                            <select class="form-control" id="bank_name" name="bank_name" required>
+                                <option value="">اختر البنك</option>
+                                <option value="فودافون كاش">فودافون كاش</option>
+                                <option value="اتصالات كاش">اتصالات كاش</option>
+                                <option value="أورنج كاش">أورنج كاش</option>
+                                <option value="البنك الأهلي المصري">البنك الأهلي المصري</option>
+                                <option value="بنك مصر">بنك مصر</option>
+                                <option value="بنك QNB">بنك QNB</option>
+                                <option value="بنك CIB">بنك CIB</option>
+                                <option value="آخر">آخر</option>
+                            </select>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="account_holder" class="form-label">اسم صاحب الحساب</label>
+                            <input type="text" class="form-control" id="account_holder" name="account_holder" 
+                                   placeholder="الاسم كما هو مسجل في البنك" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="account_number" class="form-label">رقم الحساب / المحفظة</label>
+                            <input type="text" class="form-control" id="account_number" name="account_number" 
+                                   placeholder="رقم الحساب أو المحفظة" required>
+                        </div>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>تنبيه:</strong> تأكد من صحة البيانات لضمان وصول المبلغ عند السحب
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-2"></i>حفظ البيانات
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="container">
+            <div class="row w-100">
+                <div class="col-3">
+                    <a href="{{ url_for('dashboard') }}" class="nav-link-bottom">
+                        <i class="fas fa-home"></i>
+                        <span>الرئيسية</span>
+                    </a>
+                </div>
+                <div class="col-3">
+                    <a href="{{ url_for('products') }}" class="nav-link-bottom">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>المنتجات</span>
+                    </a>
+                </div>
+                <div class="col-3">
+                    <a href="{{ url_for('team') }}" class="nav-link-bottom">
+                        <i class="fas fa-users"></i>
+                        <span>الفريق</span>
+                    </a>
+                </div>
+                <div class="col-3">
+                    <a href="{{ url_for('profile') }}" class="nav-link-bottom active">
+                        <i class="fas fa-user"></i>
+                        <span>صفحتي</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+</div>
+{% endblock %}

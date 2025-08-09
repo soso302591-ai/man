@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الأدمن - منصة الاستثمار</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        .admin-header {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .stat-card.users { border-left-color: #007bff; }
+        .stat-card.deposits { border-left-color: #28a745; }
+        .stat-card.withdrawals { border-left-color: #ffc107; }
+        .stat-card.pending { border-left-color: #dc3545; }
+        .stat-card.blocked { border-left-color: #6c757d; }
+        
+        .admin-nav {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .admin-nav a {
+            display: block;
+            padding: 12px 20px;
+            margin: 5px 0;
+            color: #333;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .admin-nav a:hover {
+            background: #f8f9fa;
+            color: #dc3545;
+            transform: translateX(5px);
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .activity-item {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #dc3545;
+            background: #f8f9fa;
+            transition: background 0.3s ease;
+        }
+
+        .activity-item:hover {
+            background: #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    {% if login_required %}
+    <!-- Admin Login Form -->
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-100">
+            <div class="col-md-6 col-lg-4">
+                <div class="login-card">
+                    <div class="login-header">
+                        <i class="fas fa-shield-alt fa-3x mb-3"></i>
+                        <h4>دخول الأدمن</h4>
+                        <p class="mb-0">لوحة تحكم منصة الاستثمار</p>
+                    </div>
+                    <div class="card-body p-4">
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                {% for category, message in messages %}
+                                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show">
+                                        <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }} me-2"></i>
+                                        {{ message }}
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                        {% endwith %}
+                        
+                        <form method="POST">
+                            <div class="form-group mb-4">
+                                <label for="password" class="form-label">
+                                    <i class="fas fa-lock me-2"></i>كلمة مرور الأدمن
+                                </label>
+                                <input type="password" class="form-control form-control-lg" id="password" name="password" 
+                                       placeholder="أدخل كلمة المرور" required>
+                            </div>
+                            <button type="submit" class="btn btn-danger btn-lg w-100">
+                                <i class="fas fa-sign-in-alt me-2"></i>دخول
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Admin Dashboard -->
+    <div class="admin-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h2><i class="fas fa-tachometer-alt me-2"></i>لوحة تحكم الأدمن</h2>
+                    <p class="mb-0">إدارة النظام والمستخدمين</p>
+                </div>
+                <div class="col-auto">
+                    <a href="{{ url_for('admin_logout') }}" class="btn btn-outline-light">
+                        <i class="fas fa-sign-out-alt me-2"></i>خروج
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <!-- Navigation -->
+            <div class="col-md-4">
+                <div class="admin-nav">
+                    <h5 class="mb-3"><i class="fas fa-bars me-2"></i>القائمة الرئيسية</h5>
+                    <a href="{{ url_for('admin_dashboard') }}">
+                        <i class="fas fa-home me-2"></i>الصفحة الرئيسية
+                    </a>
+                    <a href="{{ url_for('admin_users') }}">
+                        <i class="fas fa-users me-2"></i>إدارة المستخدمين
+                    </a>
+                    <a href="{{ url_for('admin_transactions') }}">
+                        <i class="fas fa-exchange-alt me-2"></i>المعاملات المالية
+                    </a>
+                    <a href="{{ url_for('admin_gift_codes') }}">
+                        <i class="fas fa-gift me-2"></i>أكواد الهدايا
+                    </a>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="col-md-8">
+                <!-- Statistics -->
+                <div class="row mb-4">
+                    <div class="col-md-6 mb-3">
+                        <div class="stat-card users">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">إجمالي المستخدمين</h6>
+                                    <h2 class="text-primary mb-0">{{ stats.total_users }}</h2>
+                                </div>
+                                <i class="fas fa-users fa-3x text-primary opacity-25"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="stat-card deposits">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">إجمالي الإيداعات</h6>
+                                    <h2 class="text-success mb-0">{{ "%.0f"|format(stats.total_deposits) }}</h2>
+                                    <small class="text-muted">جنيه</small>
+                                </div>
+                                <i class="fas fa-plus-circle fa-3x text-success opacity-25"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="stat-card withdrawals">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">إجمالي السحوبات</h6>
+                                    <h2 class="text-warning mb-0">{{ "%.0f"|format(stats.total_withdrawals) }}</h2>
+                                    <small class="text-muted">جنيه</small>
+                                </div>
+                                <i class="fas fa-minus-circle fa-3x text-warning opacity-25"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="stat-card pending">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">المعاملات المعلقة</h6>
+                                    <h2 class="text-danger mb-0">{{ stats.pending_transactions }}</h2>
+                                </div>
+                                <i class="fas fa-clock fa-3x text-danger opacity-25"></i>
+                            </div>
+                        </div>
+                    </div>
+                    {% if stats.blocked_users is defined %}
+                    <div class="col-md-6 mb-3">
+                        <div class="stat-card blocked">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">المستخدمين المحظورين</h6>
+                                    <h2 class="text-secondary mb-0">{{ stats.blocked_users }}</h2>
+                                </div>
+                                <i class="fas fa-ban fa-3x text-secondary opacity-25"></i>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-clock me-2"></i>النشاط الأخير</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_activities %}
+                            {% for activity in recent_activities %}
+                            <div class="activity-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="flex-grow-1">
+                                        <strong>
+                                            {% if activity.type == 'deposit' %}إيداع
+                                            {% elif activity.type == 'withdrawal' %}سحب
+                                            {% elif activity.type == 'product_purchase' %}شراء منتج
+                                            {% elif activity.type == 'gift_code' %}كود هدية
+                                            {% else %}{{ activity.type }}{% endif %}
+                                        </strong>
+                                        <p class="mb-1 text-muted">{{ activity.description }}</p>
+                                        <small class="text-muted">{{ activity.created_at[:16].replace('T', ' ') }}</small>
+                                    </div>
+                                    <span class="badge bg-{{ activity.status_color }} fs-6">
+                                        {% if activity.status == 'completed' %}مكتمل
+                                        {% elif activity.status == 'pending' %}معلق
+                                        {% elif activity.status == 'rejected' %}مرفوض
+                                        {% else %}{{ activity.status }}{% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-clock text-muted" style="font-size: 3rem;"></i>
+                                <h6 class="mt-3 text-muted">لا توجد أنشطة حديثة</h6>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

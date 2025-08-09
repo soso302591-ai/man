@@ -1,0 +1,497 @@
+{% extends "base.html" %}
+
+{% block title %}الفريق - منصة الاستثمار{% endblock %}
+
+{% block body %}
+<div class="dashboard-body">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-arrow-right me-2"></i>الفريق
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">
+                    <i class="fas fa-wallet me-1"></i>{{ "%.2f"|format(user.balance) }} جنيه
+                </span>
+                <span class="badge bg-warning text-dark">VIP {{ user.vip_level }}</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4 mb-5">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Invite Code Card -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card invite-card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">
+                            <i class="fas fa-share-alt me-2"></i>دعوة الأصدقاء
+                        </h5>
+
+                        <!-- Invite Code Display -->
+                        <div class="invite-code-display mb-4">
+                            <h6 class="text-white mb-2">كود الدعوة الخاص بك</h6>
+                            <div class="invite-code">{{ user.invite_code }}</div>
+                            <button class="btn btn-outline-light btn-sm mt-2" onclick="copyInviteCode()">
+                                <i class="fas fa-copy me-1"></i>نسخ الكود
+                            </button>
+                        </div>
+
+                        <!-- Referral Link Display -->
+                        <div class="bg-white bg-opacity-20 rounded p-3 mb-3">
+                            <h6 class="text-white mb-2">رابط الدعوة الخاص بك</h6>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="referralLink" 
+                                       value="{{ request.url_root }}register?ref={{ user.invite_code }}" readonly>
+                                <button class="btn btn-light" onclick="copyReferralLink()">
+                                    <i class="fas fa-copy me-1"></i>نسخ الرابط
+                                </button>
+                            </div>
+                            <small class="text-light mt-1 d-block">
+                                <i class="fas fa-info-circle me-1"></i>شارك هذا الرابط مع الأصدقاء وسيتم ملء رمز الدعوة تلقائياً
+                            </small>
+                        </div>
+
+                        <!-- Quick Share Buttons -->
+                        <div class="row g-2">
+                            <div class="col-4">
+                                <button class="btn btn-success w-100 btn-sm" onclick="shareViaWhatsApp()">
+                                    <i class="fab fa-whatsapp me-1"></i>واتساب
+                                </button>
+                            </div>
+                            <div class="col-4">
+                                <button class="btn btn-info w-100 btn-sm" onclick="shareViaTelegram()">
+                                    <i class="fab fa-telegram me-1"></i>تليجرام
+                                </button>
+                            </div>
+                            <div class="col-4">
+                                <button class="btn btn-outline-light w-100 btn-sm" onclick="shareGeneric()">
+                                    <i class="fas fa-share me-1"></i>مشاركة
+                                </button>
+                            </div>
+                        </div>
+
+                        <p class="text-light mt-3 mb-0 small">شارك الرابط مع الأصدقاء واحصل على عمولة من استثماراتهم</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Statistics -->
+        <div class="row mb-4">
+            <div class="col-6 col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users text-primary"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-number">{{ team_stats.direct_members }}</div>
+                        <div class="stat-label">أعضاء مباشرين</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-network-wired text-success"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-number">{{ team_stats.total_members }}</div>
+                        <div class="stat-label">إجمالي الأعضاء</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-coins text-warning"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-number">{{ "%.0f"|format(team_stats.total_deposits) }}</div>
+                        <div class="stat-label">إجمالي الاستثمارات</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-percentage text-info"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-number">{{ "%.0f"|format(team_stats.total_commissions) }}</div>
+                        <div class="stat-label">عمولاتي</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Commission Structure -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-line me-2"></i>هيكل العمولات
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="commission-level">
+                                    <div class="level-number">1</div>
+                                    <div class="level-info">
+                                        <h6>المستوى الأول</h6>
+                                        <p class="mb-0">8% من استثمارات الأعضاء المباشرين</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="commission-level">
+                                    <div class="level-number">2</div>
+                                    <div class="level-info">
+                                        <h6>المستوى الثاني</h6>
+                                        <p class="mb-0">3% من استثمارات المستوى الثاني</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="commission-level">
+                                    <div class="level-number">3</div>
+                                    <div class="level-info">
+                                        <h6>المستوى الثالث</h6>
+                                        <p class="mb-0">0% من استثمارات المستوى الثالث</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Level Tabs -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="btn-group w-100" role="group">
+                    <button type="button" class="btn btn-outline-primary active" onclick="showLevel(1)">
+                        المستوى الأول ({{ team_stats.level1|length }})
+                    </button>
+                    <button type="button" class="btn btn-outline-warning" onclick="showLevel(2)">
+                        المستوى الثاني ({{ team_stats.level2|length }})
+                    </button>
+                    <button type="button" class="btn btn-outline-info" onclick="showLevel(3)">
+                        المستوى الثالث ({{ team_stats.level3|length }})
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Level 1 Members -->
+        <div id="level1" class="team-level-content">
+            {% if team_stats.level1 %}
+            <div class="row">
+                {% for member in team_stats.level1 %}
+                <div class="col-12 mb-3">
+                    <div class="card member-card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center">
+                                    <div class="member-avatar me-3">
+                                        {{ member.phone[0] }}
+                                    </div>
+                                    <div>
+                                        <h6 class="member-phone mb-1">{{ member.phone }}</h6>
+                                        <span class="badge bg-primary mb-1">VIP {{ member.vip_level }}</span>
+                                        <div class="small text-muted">
+                                            <i class="fas fa-calendar me-1"></i>{{ member.joined_at[:10] if member.joined_at else '' }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-primary mb-1">المستوى 1</span>
+                                    <div class="small text-success">
+                                        <i class="fas fa-coins me-1"></i>{{ member.deposits }} جنيه
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-user-plus text-muted" style="font-size: 3rem;"></i>
+                <p class="text-muted mt-3">لا يوجد أعضاء في المستوى الأول</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Level 2 Members -->
+        <div id="level2" class="team-level-content" style="display: none;">
+            {% if team_stats.level2 %}
+            <div class="row">
+                {% for member in team_stats.level2 %}
+                <div class="col-12 mb-3">
+                    <div class="card member-card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center">
+                                    <div class="member-avatar me-3">
+                                        {{ member.phone[0] }}
+                                    </div>
+                                    <div>
+                                        <h6 class="member-phone mb-1">{{ member.phone }}</h6>
+                                        <span class="badge bg-warning mb-1">VIP {{ member.vip_level }}</span>
+                                        <div class="small text-muted">
+                                            <i class="fas fa-user me-1"></i>بواسطة: {{ member.referred_by }}
+                                        </div>
+                                        <div class="small text-muted">
+                                            <i class="fas fa-calendar me-1"></i>{{ member.joined_at[:10] if member.joined_at else '' }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-warning mb-1">المستوى 2</span>
+                                    <div class="small text-success">
+                                        <i class="fas fa-coins me-1"></i>{{ member.deposits }} جنيه
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-user-plus text-muted" style="font-size: 3rem;"></i>
+                <p class="text-muted mt-3">لا يوجد أعضاء في المستوى الثاني</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Level 3 Members -->
+        <div id="level3" class="team-level-content" style="display: none;">
+            {% if team_stats.level3 %}
+            <div class="row">
+                {% for member in team_stats.level3 %}
+                <div class="col-12 mb-3">
+                    <div class="card member-card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center">
+                                    <div class="member-avatar me-3">
+                                        {{ member.phone[0] }}
+                                    </div>
+                                    <div>
+                                        <h6 class="member-phone mb-1">{{ member.phone }}</h6>
+                                        <span class="badge bg-info mb-1">VIP {{ member.vip_level }}</span>
+                                        <div class="small text-muted">
+                                            <i class="fas fa-user me-1"></i>بواسطة: {{ member.referred_by }}
+                                        </div>
+                                        <div class="small text-muted">
+                                            <i class="fas fa-calendar me-1"></i>{{ member.joined_at[:10] if member.joined_at else '' }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-info mb-1">المستوى 3</span>
+                                    <div class="small text-success">
+                                        <i class="fas fa-coins me-1"></i>{{ member.deposits }} جنيه
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-user-plus text-muted" style="font-size: 3rem;"></i>
+                <p class="text-muted mt-3">لا يوجد أعضاء في المستوى الثالث</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- How to Invite -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-info">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-question-circle me-2"></i>كيفية دعوة الأصدقاء
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <ol class="how-to-list">
+                            <li>انسخ كود الدعوة الخاص بك من الأعلى</li>
+                            <li>شاركه مع أصدقائك عبر الواتساب أو التليجرام</li>
+                            <li>اطلب منهم إدخال الكود عند التسجيل</li>
+                            <li>احصل على عمولة من جميع استثماراتهم</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="container">
+            <div class="row w-100">
+                <div class="col-3">
+                    <a href="{{ url_for('dashboard') }}" class="nav-link-bottom">
+                        <i class="fas fa-home"></i>
+                        <span>الرئيسية</span>
+                    </a>
+                </div>
+                <div class="col-3">
+                    <a href="{{ url_for('products') }}" class="nav-link-bottom">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>المنتجات</span>
+                    </a>
+                </div>
+                <div class="col-3">
+                    <a href="{{ url_for('team') }}" class="nav-link-bottom active">
+                        <i class="fas fa-users"></i>
+                        <span>الفريق</span>
+                    </a>
+                </div>
+                <div class="col-3">
+                    <a href="{{ url_for('profile') }}" class="nav-link-bottom">
+                        <i class="fas fa-user"></i>
+                        <span>صفحتي</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+</div>
+
+<script>
+function copyInviteCode() {
+    const code = '{{ user.invite_code }}';
+    navigator.clipboard.writeText(code).then(function() {
+        showCopyFeedback(event.target, 'تم نسخ الكود!');
+    }).catch(function() {
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = code;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        showCopyFeedback(event.target, 'تم نسخ الكود!');
+    });
+}
+
+function copyReferralLink() {
+    const linkField = document.getElementById('referralLink');
+    navigator.clipboard.writeText(linkField.value).then(function() {
+        showCopyFeedback(event.target, 'تم نسخ الرابط!');
+    }).catch(function() {
+        linkField.select();
+        document.execCommand('copy');
+        showCopyFeedback(event.target, 'تم نسخ الرابط!');
+    });
+}
+
+function showCopyFeedback(button, message) {
+    const originalHtml = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-check me-1"></i>' + message;
+    button.classList.add('btn-success');
+    button.classList.remove('btn-light', 'btn-outline-light');
+
+    setTimeout(function() {
+        button.innerHTML = originalHtml;
+        button.classList.remove('btn-success');
+        if (originalHtml.includes('نسخ الرابط')) {
+            button.classList.add('btn-light');
+        } else {
+            button.classList.add('btn-outline-light');
+        }
+    }, 2000);
+}
+
+function shareViaWhatsApp() {
+    const referralLink = '{{ request.url_root }}register?ref={{ user.invite_code }}';
+    const message = `🌟 انضم لمنصة الاستثمار المربحة!\n\n💰 استثمر واحصل على دخل يومي مضمون\n🎁 مكافأة ترحيب 100 جنيه\n\nسجل الآن من خلال رابطي الخاص:\n${referralLink}`;
+
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, '_blank');
+}
+
+function shareViaTelegram() {
+    const referralLink = '{{ request.url_root }}register?ref={{ user.invite_code }}';
+    const message = `🌟 انضم لمنصة الاستثمار المربحة!\n\n💰 استثمر واحصل على دخل يومي مضمون\n🎁 مكافأة ترحيب 100 جنيه\n\nسجل الآن من خلال رابطي الخاص:\n${referralLink}`;
+
+    const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent(message)}`;
+    window.open(telegramUrl, '_blank');
+}
+
+function shareGeneric() {
+    const referralLink = '{{ request.url_root }}register?ref={{ user.invite_code }}';
+    const message = `🌟 انضم لمنصة الاستثمار المربحة!\n\n💰 استثمر واحصل على دخل يومي مضمون\n🎁 مكافأة ترحيب 100 جنيه\n\nسجل الآن من خلال رابطي الخاص:\n${referralLink}`;
+
+    if (navigator.share) {
+        navigator.share({
+            title: 'منصة الاستثمار المربحة',
+            text: message,
+            url: referralLink
+        });
+    } else {
+        navigator.clipboard.writeText(message + '\n' + referralLink).then(function() {
+            alert('تم نسخ رسالة الدعوة!');
+        });
+    }
+}
+
+function showLevel(level) {
+    // Hide all level contents
+    document.querySelectorAll('.team-level-content').forEach(content => {
+        content.style.display = 'none';
+    });
+
+    // Show selected level
+    document.getElementById('level' + level).style.display = 'block';
+
+    // Update button states
+    document.querySelectorAll('.btn-group button').forEach(btn => {
+        btn.classList.remove('active');
+        btn.classList.add('btn-outline-primary', 'btn-outline-warning', 'btn-outline-info');
+        btn.classList.remove('btn-primary', 'btn-warning', 'btn-info');
+    });
+
+    // Activate selected button
+    const buttons = document.querySelectorAll('.btn-group button');
+    const activeBtn = buttons[level - 1];
+    activeBtn.classList.add('active');
+
+    if (level === 1) {
+        activeBtn.classList.remove('btn-outline-primary');
+        activeBtn.classList.add('btn-primary');
+    } else if (level === 2) {
+        activeBtn.classList.remove('btn-outline-warning');
+        activeBtn.classList.add('btn-warning');
+    } else if (level === 3) {
+        activeBtn.classList.remove('btn-outline-info');
+        activeBtn.classList.add('btn-info');
+    }
+}
+</script>
+{% endblock %}

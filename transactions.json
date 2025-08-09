@@ -1,0 +1,186 @@
+{
+  "4c420aa1-ea6a-42b6-b464-d6f8bc8ccdda": {
+    "id": "4c420aa1-ea6a-42b6-b464-d6f8bc8ccdda",
+    "user_phone": "01278240739",
+    "type": "welcome_bonus",
+    "amount": 100.0,
+    "status": "completed",
+    "details": {
+      "description": "مكافأة الترحيب"
+    },
+    "created_at": "2025-08-08T20:19:03.403607"
+  },
+  "9b80ceda-26c6-4ae9-8f2e-7f1f4cfc4614": {
+    "id": "9b80ceda-26c6-4ae9-8f2e-7f1f4cfc4614",
+    "user_phone": "01278240739",
+    "type": "daily_checkin",
+    "amount": 5.0,
+    "status": "completed",
+    "details": {
+      "description": "مكافأة الدخول اليومي"
+    },
+    "created_at": "2025-08-08T20:22:11.132641"
+  },
+  "b7609172-bc16-429c-b832-00b6e1952753": {
+    "id": "b7609172-bc16-429c-b832-00b6e1952753",
+    "user_phone": "01278240739",
+    "type": "deposit",
+    "amount": 300.0,
+    "status": "completed",
+    "details": {
+      "wallet_type": "vodafone",
+      "wallet_owner": "زسز",
+      "wallet_number": "01028823833",
+      "payment_phone": "01123456789"
+    },
+    "created_at": "2025-08-08T20:26:11.970000"
+  },
+  "84bf72b5-8295-4c26-a188-0a3d66e21874": {
+    "id": "84bf72b5-8295-4c26-a188-0a3d66e21874",
+    "user_phone": "01278240739",
+    "type": "product_purchase",
+    "amount": 300,
+    "status": "completed",
+    "details": {
+      "product_id": 1,
+      "product_name": "VIP 1",
+      "order_id": "ef035fbc-1694-428f-8ff4-0e86d5bfa239"
+    },
+    "created_at": "2025-08-08T20:27:42.582442"
+  },
+  "024c7a33-e20d-404d-89e7-a7c9d4ff6b56": {
+    "id": "024c7a33-e20d-404d-89e7-a7c9d4ff6b56",
+    "user_phone": "01278240739",
+    "type": "withdrawal",
+    "amount": 95.0,
+    "status": "completed",
+    "details": {
+      "bank_info": {
+        "bank_name": "فودافون كاش",
+        "account_number": "01278240739",
+        "account_holder": "ksn",
+        "created_at": "2025-08-08T20:33:31.734215"
+      },
+      "fee": 9.5,
+      "total_deducted": 104.5
+    },
+    "created_at": "2025-08-09T11:22:53.597694"
+  },
+  "58e114dc-d966-4541-b5ea-a1006482fd7e": {
+    "id": "58e114dc-d966-4541-b5ea-a1006482fd7e",
+    "user_phone": "01278240736",
+    "type": "welcome_bonus",
+    "amount": 100.0,
+    "status": "completed",
+    "details": {
+      "description": "مكافأة الترحيب"
+    },
+    "created_at": "2025-08-09T11:33:52.480640"
+  },
+  "0b748a91-a1ec-4cfe-8762-387690b2a5d6": {
+    "id": "0b748a91-a1ec-4cfe-8762-387690b2a5d6",
+    "user_phone": "01278240736",
+    "type": "deposit",
+    "amount": 300.0,
+    "status": "completed",
+    "details": {
+      "wallet_type": "vodafone",
+      "wallet_owner": "mostafa",
+      "wallet_number": "01278240736",
+      "payment_phone": "01123456789"
+    },
+    "created_at": "2025-08-09T11:35:38.955775"
+  },
+  "a448a102-9831-4d20-a39e-cd210f3377f6": {
+    "id": "a448a102-9831-4d20-a39e-cd210f3377f6",
+    "user_phone": "01278240736",
+    "type": "product_purchase",
+    "amount": 300,
+    "status": "completed",
+    "details": {
+      "product_id": 1,
+      "product_name": "VIP 1",
+      "order_id": "4d8a317e-e7c2-44da-94ed-b951e1168edd"
+    },
+    "created_at": "2025-08-09T11:37:25.467909"
+  },
+  "a69e18c0-e68c-474e-b980-36c9feb98b35": {
+    "id": "a69e18c0-e68c-474e-b980-36c9feb98b35",
+    "user_phone": "01278240733",
+    "type": "welcome_bonus",
+    "amount": 100.0,
+    "status": "completed",
+    "details": {
+      "description": "مكافأة الترحيب"
+    },
+    "created_at": "2025-08-09T11:53:09.189505"
+  },
+  "e0ed3d4c-7dd2-41ef-970c-bdef782b6002": {
+    "id": "e0ed3d4c-7dd2-41ef-970c-bdef782b6002",
+    "user_phone": "01278240733",
+    "type": "deposit",
+    "amount": 300.0,
+    "status": "completed",
+    "details": {
+      "wallet_type": "cash",
+      "wallet_owner": "ظيظ",
+      "wallet_number": "01278240733",
+      "payment_phone": "01123456789",
+      "receipt_uploaded": true
+    },
+    "created_at": "2025-08-09T11:54:19.064502"
+  },
+  "7f5cb160-ec6f-4f3c-b36d-6e623f891898": {
+    "id": "7f5cb160-ec6f-4f3c-b36d-6e623f891898",
+    "user_phone": "01278240733",
+    "type": "product_purchase",
+    "amount": 300,
+    "status": "completed",
+    "details": {
+      "product_id": 1,
+      "product_name": "VIP 1",
+      "order_id": "edd7a6d9-c9a0-44db-8d11-cb1ddf754341"
+    },
+    "created_at": "2025-08-09T11:55:28.660118"
+  },
+  "d432ccc6-fcd9-43aa-b409-1a884457ce42": {
+    "id": "d432ccc6-fcd9-43aa-b409-1a884457ce42",
+    "user_phone": "01278240733",
+    "type": "deposit",
+    "amount": 300.0,
+    "status": "completed",
+    "details": {
+      "wallet_type": "etisalat",
+      "wallet_owner": "bj",
+      "wallet_number": "01278240739",
+      "payment_phone": "01098765432",
+      "receipt_uploaded": true
+    },
+    "created_at": "2025-08-09T12:05:46.246500"
+  },
+  "2ae4b792-1f13-490d-b283-2d4635e91ee1": {
+    "id": "2ae4b792-1f13-490d-b283-2d4635e91ee1",
+    "user_phone": "01278240733",
+    "type": "product_purchase",
+    "amount": 300,
+    "status": "completed",
+    "details": {
+      "product_id": 1,
+      "product_name": "VIP 1",
+      "order_id": "3856226f-d230-480c-9dc9-0eed55b94480"
+    },
+    "created_at": "2025-08-09T12:06:34.264441"
+  },
+  "208a10ba-0e54-49c6-93dc-358ef1538133": {
+    "id": "208a10ba-0e54-49c6-93dc-358ef1538133",
+    "user_phone": "01278240733",
+    "type": "daily_checkin",
+    "amount": 5.0,
+    "status": "completed",
+    "details": {
+      "description": "مكافأة الدخول اليومي - 5 جنيه",
+      "checkin_count": 1
+    },
+    "created_at": "2025-08-09T12:50:47.438433"
+  }
+}

@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}تأكيد الإيداع - منصة الاستثمار{% endblock %}
+
+{% block body %}
+<div class="dashboard-body">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('deposit') }}">
+                <i class="fas fa-arrow-right me-2"></i>تأكيد الإيداع
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mt-4 mb-5">
+        <!-- Countdown Timer -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card countdown-card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title text-white mb-3">
+                            <i class="fas fa-clock me-2"></i>الوقت المتبقي لإتمام العملية
+                        </h5>
+                        <div id="countdown" class="countdown-display">15:00</div>
+                        <p class="text-white mb-0 opacity-75">دقيقة</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Details -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-info-circle me-2"></i>بيانات الدفع
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="payment-info">
+                            <div class="info-item">
+                                <span><strong>اسم صاحب المحفظة:</strong></span>
+                                <span class="text-primary fw-bold">{{ deposit_info.wallet_owner }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span><strong>رقم المحفظة:</strong></span>
+                                <span class="text-primary fw-bold">{{ deposit_info.wallet_number }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span><strong>المبلغ:</strong></span>
+                                <span class="text-success fw-bold">{{ deposit_info.amount }} جنيه</span>
+                            </div>
+                            <div class="info-item">
+                                <span><strong>نوع المحفظة:</strong></span>
+                                <span>
+                                    {% if deposit_info.wallet_type == 'vodafone' %}فودافون كاش{% endif %}
+                                    {% if deposit_info.wallet_type == 'etisalat' %}اتصالات كاش{% endif %}
+                                    {% if deposit_info.wallet_type == 'orange' %}أورنج كاش{% endif %}
+                                    {% if deposit_info.wallet_type == 'cash' %}كاش{% endif %}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Payment Number -->
+                        <div class="alert alert-warning">
+                            <h6><i class="fas fa-mobile-alt me-2"></i>رقم الدفع:</h6>
+                            <div class="row">
+                                <div class="col-12 mb-2">
+                                    <div class="d-flex justify-content-between align-items-center p-3" style="background: rgba(255,255,255,0.3); border-radius: 8px;">
+                                        <span class="fw-bold fs-4">{{ payment_phone }}</span>
+                                        <button type="button" class="btn btn-sm btn-outline-dark" onclick="copyToClipboard('{{ payment_phone }}')">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <small class="d-block mt-2">
+                                <i class="fas fa-info-circle me-1"></i>
+                                استخدم هذا الرقم للتحويل فقط
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-warning">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="fas fa-exclamation-triangle me-2"></i>تعليمات الدفع
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <ol class="instructions-list">
+                            <li>قم بفتح تطبيق المحفظة الخاص بك (فودافون كاش، إتصالات كاش، أو أورنج كاش)</li>
+                            <li>اختر "تحويل أموال" أو "إرسال نقود"</li>
+                            <li>أدخل الرقم: <strong>{{ payment_phone }}</strong></li>
+                            <li>أدخل المبلغ: <strong>{{ deposit_info.amount }} جنيه</strong></li>
+                            <li>أكمل عملية التحويل واحتفظ بإيصال التحويل</li>
+                            <li>ارفع صورة واضحة للإيصال أدناه</li>
+                            <li>اضغط "تأكيد الإيداع" وانتظر الموافقة خلال 5-15 دقيقة</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Receipt Upload -->
+        <form method="POST" enctype="multipart/form-data">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-upload me-2"></i>رفع إيصال التحويل
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group mb-3">
+                                <label for="receipt" class="form-label">اختر صورة الإيصال</label>
+                                <input type="file" class="form-control" id="receipt" name="receipt" 
+                                       accept="image/*" required>
+                                <div class="form-text">يُقبل ملفات: JPG, PNG, GIF (حد أقصى 5 ميجا)</div>
+                            </div>
+
+                            <!-- Preview area -->
+                            <div id="imagePreview" style="display: none;" class="text-center">
+                                <img id="previewImg" style="max-width: 100%; max-height: 300px;" class="img-thumbnail">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-6">
+                    <a href="{{ url_for('deposit') }}" class="btn btn-secondary w-100">
+                        <i class="fas fa-arrow-right me-2"></i>رجوع
+                    </a>
+                </div>
+                <div class="col-6">
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-check me-2"></i>تأكيد الإيداع
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Countdown timer
+let timeLeft = 15 * 60; // 15 minutes in seconds
+
+function updateCountdown() {
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+
+    document.getElementById('countdown').textContent = 
+        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+    if (timeLeft > 0) {
+        timeLeft--;
+    } else {
+        alert('انتهت المدة المحددة! يرجى المحاولة مرة أخرى');
+        window.location.href = '{{ url_for("deposit") }}';
+    }
+}
+
+// Start countdown
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+function copyToClipboard(text) {
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(function() {
+                // Show feedback
+                const btn = event.target.closest('button');
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i>';
+                btn.classList.add('btn-success');
+                btn.classList.remove('btn-outline-dark');
+
+                setTimeout(function() {
+                    btn.innerHTML = originalHtml;
+                    btn.classList.remove('btn-success');
+                    btn.classList.add('btn-outline-dark');
+                }, 2000);
+
+                // Show notification
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-success alert-dismissible fade show';
+                alert.style.position = 'fixed';
+                alert.style.top = '20px';
+                alert.style.right = '20px';
+                alert.style.zIndex = '9999';
+                alert.innerHTML = `
+                    <i class="fas fa-check me-2"></i>
+                    تم نسخ الرقم: ${text}
+                    <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+                `;
+                document.body.appendChild(alert);
+
+                setTimeout(function() {
+                    if (alert.parentElement) {
+                        alert.remove();
+                    }
+                }, 3000);
+            }).catch(function() {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+
+                alert('تم نسخ الرقم: ' + text);
+            });
+        } else {
+            // Fallback for older browsers
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+
+            alert('تم نسخ الرقم: ' + text);
+        }
+    }
+
+// Image preview
+document.getElementById('receipt').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('previewImg').src = e.target.result;
+            document.getElementById('imagePreview').style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+{% endblock %}

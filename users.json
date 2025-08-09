@@ -1,0 +1,135 @@
+{
+  "01278240739": {
+    "phone": "01278240739",
+    "user_id": "5b957cba-eec7-4b25-bfec-507797eff93c",
+    "password_hash": "scrypt:32768:8:1$YA1SWsfpoZglUMGP$af82ade468de57b598884d2e09cf76c052d05fd5a9c9671fa9e581334c36faeb7aa5dfc506d685e35dcf5706a2bc918d44e0001a2813e0987e19bf5a4dca9874",
+    "balance": 0.5,
+    "investment_balance": 300.0,
+    "total_investment": 300.0,
+    "vip_level": 1,
+    "invite_code": "CN2VBG4L",
+    "invited_by": null,
+    "team_members": [
+      {
+        "phone": "01278240736",
+        "joined_at": "2025-08-09T11:33:52.480083"
+      }
+    ],
+    "orders": [
+      {
+        "id": "ef035fbc-1694-428f-8ff4-0e86d5bfa239",
+        "product_id": 1,
+        "product_name": "VIP 1",
+        "price": 300,
+        "daily_income": 60,
+        "duration": 10,
+        "status": "countdown",
+        "created_at": "2025-08-08T20:27:42.581946",
+        "countdown_end": "2025-08-09T20:27:42.581950",
+        "days_passed": 0,
+        "remaining_days": 10,
+        "last_income_date": null
+      }
+    ],
+    "bank_info": {
+      "be9fb90a-092a-4b35-b152-ebb44d953742": {
+        "bank_name": "فودافون كاش",
+        "account_number": "01278240739",
+        "account_holder": "ksn",
+        "created_at": "2025-08-08T20:33:31.734215"
+      }
+    },
+    "created_at": "2025-08-08T20:19:03.403067",
+    "last_daily_checkin": "2025-08-08T20:22:11.132061",
+    "daily_checkin_count": 1,
+    "blocked": false,
+    "show_welcome": false
+  },
+  "01278240736": {
+    "phone": "01278240736",
+    "user_id": "f089096c-185c-44b3-a49a-d033f64e0742",
+    "password_hash": "scrypt:32768:8:1$lXkLKwDzJHNdjeDW$acdacf31c234378861d156ace7347ad759dffce497a37f1de1c95bda002247407844620afb0218e55378516c7a2c27566090c5a3f5e591dfa5424004e9ae4972",
+    "balance": 100.0,
+    "investment_balance": 300.0,
+    "total_investment": 300.0,
+    "vip_level": 1,
+    "invite_code": "L8F47EQU",
+    "invited_by": "01278240739",
+    "team_members": [
+      {
+        "phone": "01278240733",
+        "joined_at": "2025-08-09T11:53:09.187575"
+      }
+    ],
+    "orders": [
+      {
+        "id": "4d8a317e-e7c2-44da-94ed-b951e1168edd",
+        "product_id": 1,
+        "product_name": "VIP 1",
+        "price": 300,
+        "daily_income": 60,
+        "duration": 10,
+        "status": "countdown",
+        "created_at": "2025-08-09T11:37:25.467186",
+        "countdown_end": "2025-08-10T11:37:25.467194",
+        "days_passed": 0,
+        "remaining_days": 10,
+        "last_income_date": null
+      }
+    ],
+    "bank_info": {},
+    "created_at": "2025-08-09T11:33:52.480064",
+    "last_daily_checkin": null,
+    "daily_checkin_count": 0,
+    "blocked": false,
+    "show_welcome": false
+  },
+  "01278240733": {
+    "phone": "01278240733",
+    "user_id": "5598f3fe-20c1-44ac-8dcc-a22302023671",
+    "password_hash": "scrypt:32768:8:1$9MnFVHpEJjUNbBkc$3800ac66c25730faf510f2a264a17886334132887537f353355654b6c4b8d01a16f5485eb03715296cf83df7b047798d9345c8429d1cc5c2a49f89cfcc2d2e41",
+    "balance": 105.0,
+    "investment_balance": 600.0,
+    "total_investment": 600.0,
+    "vip_level": 1,
+    "invite_code": "QW7IVJS3",
+    "invited_by": "01278240736",
+    "team_members": [],
+    "orders": [
+      {
+        "id": "edd7a6d9-c9a0-44db-8d11-cb1ddf754341",
+        "product_id": 1,
+        "product_name": "VIP 1",
+        "price": 300,
+        "daily_income": 60,
+        "duration": 10,
+        "status": "countdown",
+        "created_at": "2025-08-09T11:55:28.659474",
+        "countdown_end": "2025-08-10T11:55:28.659478",
+        "days_passed": 0,
+        "remaining_days": 10,
+        "last_income_date": null
+      },
+      {
+        "id": "3856226f-d230-480c-9dc9-0eed55b94480",
+        "product_id": 1,
+        "product_name": "VIP 1",
+        "price": 300,
+        "daily_income": 60,
+        "duration": 10,
+        "status": "countdown",
+        "created_at": "2025-08-09T12:06:34.263756",
+        "countdown_end": "2025-08-10T12:06:34.263763",
+        "days_passed": 0,
+        "remaining_days": 10,
+        "last_income_date": null
+      }
+    ],
+    "bank_info": {},
+    "created_at": "2025-08-09T11:53:09.187554",
+    "last_daily_checkin": "2025-08-09T12:50:47.434921",
+    "daily_checkin_count": 1,
+    "blocked": false,
+    "show_welcome": false
+  }
+}

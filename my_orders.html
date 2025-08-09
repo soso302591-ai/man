@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}طلباتي - منصة الاستثمار{% endblock %}
+
+{% block body %}
+<div class="dashboard-body">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-arrow-right me-2"></i>طلباتي
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">
+                    <i class="fas fa-wallet me-1"></i>{{ "%.2f"|format(user.balance) }} جنيه
+                </span>
+                <span class="badge bg-warning text-dark">VIP {{ user.vip_level }}</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4 mb-5">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Orders List -->
+        {% if user.orders %}
+            {% for order in user.orders %}
+            <div class="card order-card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-gem me-2"></i>{{ order.product_name }}
+                    </h5>
+                    <span class="badge bg-{{ 'warning' if order.status == 'countdown' else 'info' if order.status == 'ready' else 'success' if order.status == 'active' else 'secondary' }}">
+                        {% if order.status == 'countdown' %}
+                            عد تنازلي
+                        {% elif order.status == 'ready' %}
+                            جاهز للبدء
+                        {% elif order.status == 'active' %}
+                            نشط
+                        {% else %}
+                            مكتمل
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <!-- Order Details -->
+                    <div class="row mb-3">
+                        <div class="col-6 col-md-3">
+                            <div class="order-detail">
+                                <div class="detail-label">السعر</div>
+                                <div class="detail-value">{{ order.price }} جنيه</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="order-detail">
+                                <div class="detail-label">الدخل اليومي</div>
+                                <div class="detail-value text-success">{{ order.daily_income }} جنيه</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="order-detail">
+                                <div class="detail-label">المدة</div>
+                                <div class="detail-value">{{ order.duration }} يوم</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="order-detail">
+                                <div class="detail-label">إجمالي العائد</div>
+                                <div class="detail-value text-primary">{{ order.daily_income * order.duration }} جنيه</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if order.status == 'countdown' %}
+                        <!-- Countdown Timer -->
+                        <div class="countdown-section">
+                            <div class="countdown-timer text-center" data-countdown="{{ order.countdown_end }}">
+                                <h6 class="mb-3">الوقت المتبقي لبدء الاستثمار</h6>
+                                <div class="countdown-display">
+                                    <div class="countdown-item">
+                                        <span class="countdown-number hours">00</span>
+                                        <span class="countdown-label">ساعة</span>
+                                    </div>
+                                    <div class="countdown-separator">:</div>
+                                    <div class="countdown-item">
+                                        <span class="countdown-number minutes">00</span>
+                                        <span class="countdown-label">دقيقة</span>
+                                    </div>
+                                    <div class="countdown-separator">:</div>
+                                    <div class="countdown-item">
+                                        <span class="countdown-number seconds">00</span>
+                                        <span class="countdown-label">ثانية</span>
+                                    </div>
+                                </div>
+                                <p class="text-muted mt-3 mb-0">سيتم تفعيل زر بدء الاستثمار عند انتهاء العد التنازلي</p>
+                            </div>
+                        </div>
+                    {% elif order.status == 'ready' %}
+                        <!-- Ready to Start -->
+                        <div class="text-center">
+                            <div class="ready-icon mb-3">
+                                <i class="fas fa-play-circle text-success" style="font-size: 4rem;"></i>
+                            </div>
+                            <h6 class="mb-3">جاهز لبدء الاستثمار!</h6>
+                            <form method="POST" action="{{ url_for('start_investment', order_id=order.id) }}">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-play me-2"></i>بدء الاستثمار
+                                </button>
+                            </form>
+                        </div>
+                    {% elif order.status == 'active' %}
+                        <!-- Active Investment -->
+                        <div class="active-investment">
+                            <div class="progress-section mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>التقدم</span>
+                                    <span>{{ order.days_passed }} / {{ order.duration }} أيام</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" style="width: {{ (order.days_passed / order.duration * 100)|round }}%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="investment-stats">
+                                <div class="row">
+                                    <div class="col-4">
+                                        <div class="stat-item">
+                                            <div class="stat-number">{{ order.days_passed }}</div>
+                                            <div class="stat-label">أيام مرت</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="stat-item">
+                                            <div class="stat-number">{{ order.remaining_days }}</div>
+                                            <div class="stat-label">أيام متبقية</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="stat-item">
+                                            <div class="stat-number">{{ order.days_passed * order.daily_income }}</div>
+                                            <div class="stat-label">إجمالي الأرباح</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Daily Income Collection -->
+                            <div class="text-center mt-4">
+                                {% set can_collect = not order.get('last_income_date') or order.last_income_date[:10] != now().strftime('%Y-%m-%d') %}
+                                {% if can_collect and order.remaining_days > 0 %}
+                                    <form method="POST" action="{{ url_for('collect_daily_income', order_id=order.id) }}">
+                                        <button type="submit" class="btn btn-success btn-lg">
+                                            <i class="fas fa-coins me-2"></i>استلام الدخل اليومي ({{ order.daily_income }} جنيه)
+                                        </button>
+                                    </form>
+                                {% elif order.remaining_days <= 0 %}
+                                    <div class="alert alert-success">
+                                        <i class="fas fa-check-circle me-2"></i>
+                                        <strong>تم اكتمال الاستثمار!</strong>
+                                    </div>
+                                {% else %}
+                                    <button class="btn btn-secondary btn-lg" disabled>
+                                        <i class="fas fa-check me-2"></i>تم استلام الدخل اليوم
+                                    </button>
+                                    <p class="text-muted mt-2 mb-0">يمكنك استلام الدخل مرة واحدة يومياً</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% else %}
+                        <!-- Completed -->
+                        <div class="text-center">
+                            <div class="completed-icon mb-3">
+                                <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+                            </div>
+                            <h6 class="text-success">تم اكتمال الاستثمار!</h6>
+                            <p class="text-muted">إجمالي الأرباح: {{ order.duration * order.daily_income }} جنيه</p>
+                        </div>
+                    {% endif %}
+
+                    <!-- Order Info -->
+                    <div class="order-info mt-4">
+                        <small class="text-muted">
+                            تاريخ الشراء: {{ order.created_at[:16].replace('T', ' ') }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-shopping-bag text-muted" style="font-size: 4rem;"></i>
+                <h5 class="mt-3 text-muted">لا توجد طلبات</h5>
+                <p class="text-muted">لم تقم بشراء أي منتجات بعد</p>
+                <a href="{{ url_for('products') }}" class="btn btn-primary">
+                    <i class="fas fa-shopping-cart me-2"></i>تصفح المنتجات
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="container">
+            <div class="row w-100">
+                <div class="col-3">
+                    <a href="{{ url_for('dashboard') }}" class="nav-link-bottom">
+                        <i class="fas fa-home"></i>
+                        <span>الرئيسية</span>
+                    </a>
+                </div>
+                <div class="col-3">
+                    <a href="{{ url_for('products') }}" class="nav-link-bottom">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>المنتجات</span>
+                    </a>
+                </div>
+                <div class="col-3">
+                    <a href="{{ url_for('team') }}" class="nav-link-bottom">
+                        <i class="fas fa-users"></i>
+                        <span>الفريق</span>
+                    </a>
+                </div>
+                <div class="col-3">
+                    <a href="{{ url_for('profile') }}" class="nav-link-bottom">
+                        <i class="fas fa-user"></i>
+                        <span>صفحتي</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+</div>
+
+<script>
+// Countdown functionality for each order
+document.addEventListener('DOMContentLoaded', function() {
+    const countdownTimers = document.querySelectorAll('[data-countdown]');
+    
+    countdownTimers.forEach(function(timer) {
+        const endTime = new Date(timer.getAttribute('data-countdown')).getTime();
+        
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const timeLeft = endTime - now;
+            
+            if (timeLeft > 0) {
+                const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+                const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+                
+                timer.querySelector('.hours').textContent = hours.toString().padStart(2, '0');
+                timer.querySelector('.minutes').textContent = minutes.toString().padStart(2, '0');
+                timer.querySelector('.seconds').textContent = seconds.toString().padStart(2, '0');
+            } else {
+                timer.innerHTML = '<p class="text-success mb-0"><i class="fas fa-check-circle me-2"></i>انتهى العد التنازلي! أعد تحميل الصفحة</p>';
+            }
+        }
+        
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    });
+});
+</script>
+{% endblock %}

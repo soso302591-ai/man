@@ -1,0 +1,290 @@
+
+{% extends "base.html" %}
+
+{% block title %}إيداع - منصة الاستثمار{% endblock %}
+
+{% block body %}
+<div class="dashboard-body">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-arrow-right me-2"></i>إيداع
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">
+                    <i class="fas fa-wallet me-1"></i>{{ "%.2f"|format(user.balance) }} جنيه
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4 mb-5">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Selection Form -->
+        <div id="selectionSection">
+            <!-- Amount Selection -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-money-bill me-2"></i>اختر المبلغ
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6 col-md-4 mb-3">
+                            <label class="amount-option">
+                                <input type="radio" name="amount" value="300" required>
+                                <div class="amount-card">
+                                    <div class="amount-value">300</div>
+                                    <div class="amount-label">جنيه</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-6 col-md-4 mb-3">
+                            <label class="amount-option">
+                                <input type="radio" name="amount" value="600" required>
+                                <div class="amount-card">
+                                    <div class="amount-value">600</div>
+                                    <div class="amount-label">جنيه</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-6 col-md-4 mb-3">
+                            <label class="amount-option">
+                                <input type="radio" name="amount" value="900" required>
+                                <div class="amount-card">
+                                    <div class="amount-value">900</div>
+                                    <div class="amount-label">جنيه</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-6 col-md-4 mb-3">
+                            <label class="amount-option">
+                                <input type="radio" name="amount" value="1200" required>
+                                <div class="amount-card">
+                                    <div class="amount-value">1200</div>
+                                    <div class="amount-label">جنيه</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-6 col-md-4 mb-3">
+                            <label class="amount-option">
+                                <input type="radio" name="amount" value="1500" required>
+                                <div class="amount-card">
+                                    <div class="amount-value">1500</div>
+                                    <div class="amount-label">جنيه</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-6 col-md-4 mb-3">
+                            <label class="amount-option">
+                                <input type="radio" name="amount" value="2000" required>
+                                <div class="amount-card">
+                                    <div class="amount-value">2000</div>
+                                    <div class="amount-label">جنيه</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wallet Type Selection -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-mobile-alt me-2"></i>اختر نوع المحفظة
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6 col-md-3 mb-3">
+                            <label class="wallet-option">
+                                <input type="radio" name="wallet_type" value="vodafone" required>
+                                <div class="wallet-card">
+                                    <i class="fas fa-mobile-alt text-danger"></i>
+                                    <div class="wallet-name">فودافون كاش</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-6 col-md-3 mb-3">
+                            <label class="wallet-option">
+                                <input type="radio" name="wallet_type" value="etisalat" required>
+                                <div class="wallet-card">
+                                    <i class="fas fa-mobile-alt text-success"></i>
+                                    <div class="wallet-name">اتصالات كاش</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-6 col-md-3 mb-3">
+                            <label class="wallet-option">
+                                <input type="radio" name="wallet_type" value="orange" required>
+                                <div class="wallet-card">
+                                    <i class="fas fa-mobile-alt text-warning"></i>
+                                    <div class="wallet-name">أورنج كاش</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-6 col-md-3 mb-3">
+                            <label class="wallet-option">
+                                <input type="radio" name="wallet_type" value="cash" required>
+                                <div class="wallet-card">
+                                    <i class="fas fa-money-bill text-info"></i>
+                                    <div class="wallet-name">كاش</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-success btn-lg w-100" onclick="showWalletInfo()">
+                <i class="fas fa-arrow-left me-2"></i>تأكيد الاختيار
+            </button>
+        </div>
+
+        <!-- Wallet Info Section -->
+        <div id="walletInfoSection" style="display: none;">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user me-2"></i>بيانات المحفظة
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="form-group mb-3">
+                        <label for="wallet_owner" class="form-label">اسم صاحب المحفظة</label>
+                        <input type="text" class="form-control" id="wallet_owner" name="wallet_owner" 
+                               placeholder="أدخل اسم صاحب المحفظة" required>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="wallet_number" class="form-label">رقم المحفظة</label>
+                        <input type="tel" class="form-control" id="wallet_number" name="wallet_number" 
+                               placeholder="01xxxxxxxxx" required maxlength="11">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-6">
+                    <button type="button" class="btn btn-secondary w-100" onclick="backToSelection()">
+                        <i class="fas fa-arrow-right me-2"></i>رجوع
+                    </button>
+                </div>
+                <div class="col-6">
+                    <button type="button" class="btn btn-success w-100" onclick="proceedToConfirm()">
+                        <i class="fas fa-check me-2"></i>تأكيد
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hidden form for submission -->
+        <form id="hiddenForm" method="POST" style="display: none;">
+            <input type="hidden" name="amount" id="hiddenAmount">
+            <input type="hidden" name="wallet_type" id="hiddenWalletType">
+            <input type="hidden" name="wallet_owner" id="hiddenWalletOwner">
+            <input type="hidden" name="wallet_number" id="hiddenWalletNumber">
+        </form>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="container">
+            <div class="row w-100">
+                <div class="col-3">
+                    <a href="{{ url_for('dashboard') }}" class="nav-link-bottom">
+                        <i class="fas fa-home"></i>
+                        <span>الرئيسية</span>
+                    </a>
+                </div>
+                <div class="col-3">
+                    <a href="{{ url_for('products') }}" class="nav-link-bottom">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>المنتجات</span>
+                    </a>
+                </div>
+                <div class="col-3">
+                    <a href="{{ url_for('team') }}" class="nav-link-bottom">
+                        <i class="fas fa-users"></i>
+                        <span>الفريق</span>
+                    </a>
+                </div>
+                <div class="col-3">
+                    <a href="{{ url_for('profile') }}" class="nav-link-bottom">
+                        <i class="fas fa-user"></i>
+                        <span>صفحتي</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+</div>
+
+<script>
+function showWalletInfo() {
+    const selectedAmount = document.querySelector('input[name="amount"]:checked');
+    const selectedWallet = document.querySelector('input[name="wallet_type"]:checked');
+    
+    if (!selectedAmount) {
+        alert('يرجى اختيار المبلغ');
+        return;
+    }
+    
+    if (!selectedWallet) {
+        alert('يرجى اختيار نوع المحفظة');
+        return;
+    }
+    
+    document.getElementById('selectionSection').style.display = 'none';
+    document.getElementById('walletInfoSection').style.display = 'block';
+    
+    window.scrollTo(0, 0);
+}
+
+function backToSelection() {
+    document.getElementById('walletInfoSection').style.display = 'none';
+    document.getElementById('selectionSection').style.display = 'block';
+    
+    // Clear wallet info
+    document.getElementById('wallet_owner').value = '';
+    document.getElementById('wallet_number').value = '';
+    
+    window.scrollTo(0, 0);
+}
+
+function proceedToConfirm() {
+    const walletOwner = document.getElementById('wallet_owner').value.trim();
+    const walletNumber = document.getElementById('wallet_number').value.trim();
+    
+    if (!walletOwner || !walletNumber) {
+        alert('يرجى إدخال جميع البيانات');
+        return;
+    }
+    
+    // Fill hidden form
+    const selectedAmount = document.querySelector('input[name="amount"]:checked');
+    const selectedWallet = document.querySelector('input[name="wallet_type"]:checked');
+    
+    document.getElementById('hiddenAmount').value = selectedAmount.value;
+    document.getElementById('hiddenWalletType').value = selectedWallet.value;
+    document.getElementById('hiddenWalletOwner').value = walletOwner;
+    document.getElementById('hiddenWalletNumber').value = walletNumber;
+    
+    // Submit form
+    document.getElementById('hiddenForm').submit();
+}
+</script>
+{% endblock %}
